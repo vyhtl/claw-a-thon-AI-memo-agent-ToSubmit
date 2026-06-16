@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upload monthly memos — Memo Intelligence Agent</title>
+<style>
+:root{--bg:#0f1521;--panel:#161e2e;--panel2:#1d2740;--line:#2a3550;--ink:#e9eef7;--muted:#9aa7c0;
+--accent:#3b82f6;--green:#22c55e;--amber:#f59e0b;--red:#ef4444;--violet:#8b5cf6;--chip:#222d44;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{padding:18px 26px;background:linear-gradient(90deg,#0b1020,#162033);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;font-weight:700}
+header .sub{color:var(--muted);font-size:12px}
+.spacer{flex:1}
+a.btn,button.btn{background:var(--accent);color:#fff;border:0;border-radius:9px;padding:9px 16px;font-weight:700;font-size:13px;cursor:pointer;text-decoration:none;display:inline-block}
+a.ghost{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:8px 14px;text-decoration:none;font-weight:600;font-size:13px}
+button.btn:disabled{opacity:.5;cursor:not-allowed}
+.wrap{padding:22px 26px;max-width:880px;margin:0 auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 14px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:26px;text-align:center;color:var(--muted);transition:.15s;cursor:pointer;background:var(--panel2)}
+.drop:hover,.drop.hot{border-color:var(--accent);color:var(--ink)}
+.drop b{color:var(--ink)}
+.drop.set{border-style:solid;border-color:var(--green);color:var(--ink)}
+.slot{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:680px){.slot{grid-template-columns:1fr}}
+.slot .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 8px}
+.chosen{display:block;margin-top:8px;font-size:12.5px;color:var(--green);font-weight:700;word-break:break-all}
+.row{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-top:18px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.fld input{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 12px;font-size:14px;min-width:160px}
+.hint{color:var(--muted);font-size:12px;margin-top:12px}
+.state{display:none;margin-top:16px;padding:14px 16px;border-radius:10px;font-size:13px}
+.state.run{display:block;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.4)}
+.state.ok{display:block;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.4)}
+.state.err{display:block;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.4);color:#ff8a8a}
+.spin{display:inline-block;width:15px;height:15px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.kpis{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:120px}
+.kpi .n{font-size:22px;font-weight:800}.kpi .l{font-size:11px;color:var(--muted)}
+.note{color:var(--muted);font-size:12px}
+.note.err{color:#ff8a8a}
+code{background:var(--panel2);border:1px solid var(--line);padding:1px 6px;border-radius:6px}
+.months{display:flex;gap:10px;flex-wrap:wrap}
+.mchip{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:7px 8px 7px 14px;font-weight:700;font-size:13px}
+.mchip button{background:rgba(239,68,68,.15);color:#ff8a8a;border:0;width:22px;height:22px;border-radius:50%;cursor:pointer;font-weight:800;font-size:12px;line-height:1}
+.mchip button:hover{background:var(--red);color:#fff}
+</style></head><body>
+<header><div><h1>Upload monthly memos</h1>
+<div class="sub">Each month: 1 <code>rolling status</code> Excel + 1 <code>memo</code> Excel (2 sheets: Leadership + Mini team) → LLM extracts the cycle → dashboard refreshes</div></div>
+<div class="spacer"></div><a class="ghost" href="/">← Dashboard</a></header>
+<div class="wrap">
+<div class="card">
+<h2>1. Upload the memo workbook</h2>
+<div class="slot">
+  <div>
+    <div class="lbl">Memo workbook · required</div>
+    <div class="drop" id="dropMemo">
+      <div style="font-size:26px;margin-bottom:4px">📗</div>
+      <b>Click or drop the memo .xlsx</b><br>
+      <span style="font-size:12px">2 sheets (<code>Leadership</code> + <code>Mini team</code>); can hold <b>multiple months</b> (rolling) — every month is imported</span>
+      <span class="chosen" id="memoName"></span>
+    </div>
+    <input id="memoPick" type="file" accept=".xlsx" style="display:none">
+  </div>
+  <div>
+    <div class="lbl">Rolling status · optional (legacy)</div>
+    <div class="drop" id="dropRolling">
+      <div style="font-size:26px;margin-bottom:4px">📊</div>
+      <b>Click or drop a rolling status .xlsx</b><br>
+      <span style="font-size:12px">only for a legacy single-month memo — a rolling workbook already carries history</span>
+      <span class="chosen" id="rollingName"></span>
+    </div>
+    <input id="rollingPick" type="file" accept=".xlsx" style="display:none">
+  </div>
+</div>
+<div class="row">
+  <div class="fld"><label>Month label (optional)</label><input id="month" placeholder="auto" autocomplete="off"></div>
+  <button class="btn" id="go" disabled>Upload &amp; extract</button>
+</div>
+<div class="hint">For a rolling workbook the months are read from the file (row-2 dates) — leave the month blank. A label is only needed for a legacy single-month workbook. Only <code>.xlsx</code> files are accepted.</div>
+</div>
+
+<div class="state" id="state"></div>
+
+<div class="card" id="resultCard" style="display:none">
+<h2>Extraction result</h2>
+<div class="kpis" id="kpis"></div>
+<div id="resultBody"></div>
+<div class="row"><a class="btn" id="viewBtn" href="/">View on dashboard →</a></div>
+</div>
+
+<div class="card">
+<h2>Existing months <span style="text-transform:none;color:var(--muted)">— remove a month, or clear everything to start over</span></h2>
+<div class="months" id="months"><span class="note">loading…</span></div>
+<div style="margin-top:14px"><button class="btn" id="clearBtn" style="background:var(--red)">Clear all data</button>
+<span class="note" style="margin-left:10px">Wipes every month + the carry-forward tracker (keeps the C1–C8 framework). Re-upload afterwards.</span></div>
+</div>
+
+<div class="card">
+<h2>How it works</h2>
+<div class="note">The agent reads both workbooks with <code>openpyxl</code>: the memo workbook's two sheets
+(Leadership + Mini team) are the month's narrative, and the rolling status file is passed as the
+authoritative prior carry-forward state. It sends them to the configured LLM
+(<span id="modelTxt">GreenNode AIP</span>) and maps them onto the fixed commitment framework + the
+existing carry-forward tracker. The new month is appended to <code>cycles.json</code> (append-only
+history), so the dashboard and <code>/invocations</code> immediately include it. Evidence is quoted from
+the memos; PIC values are taken as written.</div>
+</div>
+</div>
+<script>
+// Always use an absolute base so fetch() works even when this page is not
+// served from a normal http(s) origin (file://, a preview panel's blob:/about:
+// URL, etc.) — a relative "/ingest" cannot be parsed there.
+const API=(location.protocol==="http:"||location.protocol==="https:")?location.origin:"http://localhost:8080";
+let memoFile=null, rollingFile=null;
+const $=id=>document.getElementById(id);
+async function loadMonths(){
+  const w=$("months");
+  try{
+    const r=await fetch(API+"/invocations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({list:true})});
+    const j=await r.json();const ms=j.available_months||[];
+    w.innerHTML="";
+    if(!ms.length){w.innerHTML='<span class="note">No months in the dataset yet.</span>';return;}
+    ms.forEach(m=>{const c=document.createElement("span");c.className="mchip";
+      c.innerHTML=`<span>${m}</span><button title="Remove ${m}">✕</button>`;
+      c.querySelector("button").onclick=()=>removeMonth(m);w.appendChild(c);});
+  }catch(e){w.innerHTML='<span class="note err">cannot reach agent</span>';}
+}
+async function removeMonth(m){
+  if(!confirm(`Remove month "${m}" from the dataset?\nIts data and any tracker history for that month are deleted. You can upload "${m}" again afterwards.`))return;
+  try{
+    const r=await fetch(API+"/remove",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({month:m})});
+    const j=await r.json();if(j.status!=="success")throw new Error(j.error||"remove failed");
+    loadMonths();
+  }catch(e){alert("Remove failed: "+e.message);}
+}
+function isXlsx(f){return f&&f.name.toLowerCase().endsWith(".xlsx");}
+function detectMonth(name){const m=name&&name.match(/[–-]\s*([A-Za-z]{3,9})\.?20\d\d/i);return m?m[1].slice(0,3).replace(/^./,c=>c.toUpperCase()):"";}
+function autoMonth(){
+  if($("month").value)return;
+  const m=detectMonth(memoFile&&memoFile.name||"")||detectMonth(rollingFile&&rollingFile.name||"");
+  if(m)$("month").value=m;
+}
+function render(){
+  $("memoName").textContent=memoFile?("✓ "+memoFile.name):"";
+  $("rollingName").textContent=rollingFile?("✓ "+rollingFile.name):"";
+  $("dropMemo").classList.toggle("set",!!memoFile);
+  $("dropRolling").classList.toggle("set",!!rollingFile);
+  $("go").disabled=!memoFile;
+}
+function setMemo(f){if(f&&!isXlsx(f)){alert("Memo file must be .xlsx");return;}memoFile=f||null;render();autoMonth();}
+function setRolling(f){if(f&&!isXlsx(f)){alert("Rolling status file must be .xlsx");return;}rollingFile=f||null;render();autoMonth();}
+function wireDrop(dropId,pickId,setter){
+  const drop=$(dropId),pick=$(pickId);
+  drop.onclick=()=>pick.click();
+  pick.onchange=e=>setter(e.target.files[0]);
+  drop.ondragover=e=>{e.preventDefault();drop.classList.add("hot");};
+  drop.ondragleave=()=>drop.classList.remove("hot");
+  drop.ondrop=e=>{e.preventDefault();drop.classList.remove("hot");setter(e.dataTransfer.files[0]);};
+}
+wireDrop("dropMemo","memoPick",setMemo);
+wireDrop("dropRolling","rollingPick",setRolling);
+$("go").onclick=async()=>{
+  const month=$("month").value.trim();
+  if(!memoFile)return;
+  $("go").disabled=true;$("resultCard").style.display="none";
+  const st=$("state");st.className="state run";
+  st.innerHTML=`<span class="spin"></span>Reading the workbook and extracting cycle(s) with the LLM — a rolling file with several months runs one extraction per month, so this can take up to ~1-2 min…`;
+  const fd=new FormData();if(month)fd.append("month",month);
+  fd.append("memo",memoFile,memoFile.name);
+  if(rollingFile)fd.append("rolling",rollingFile,rollingFile.name);
+  try{
+    const r=await fetch(API+"/ingest",{method:"POST",body:fd});
+    const j=await r.json();
+    if(j.status==="accepted"){ await pollRolling(j,st); return; }
+    if(j.status!=="success")throw new Error(j.error||"extraction failed");
+    const s=j.summary,R1=j.report.R1;
+    const rolling=j.mode==="rolling";
+    const imported=rolling?(j.months||[]):[s.month||month];
+    showIngestResult(imported,R1,j,{threadsLabel:rolling?"Tracker threads":"Threads updated",threads:rolling?s.threads_total:s.threads_updated,scored:s.commitments_scored,model:s.model});
+  }catch(e){
+    st.className="state err";st.innerHTML=`✗ ${e.message}`;
+  }finally{$("go").disabled=false;}
+};
+async function rep(month){
+  const r=await fetch(API+"/invocations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({month})});
+  return r.json();
+}
+async function listMonths(){
+  const r=await fetch(API+"/invocations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({list:true})});
+  return (await r.json()).available_months||[];
+}
+async function finishRolling(months,j,threads){
+  const latest=months[months.length-1];
+  const R1=(await rep(latest)).R1;
+  const scored=Object.values(R1.scoreboard||{}).reduce((a,b)=>a+b,0);
+  showIngestResult(months,R1,j,{threadsLabel:"Tracker threads",threads:(threads==null?"—":threads),scored:scored,model:null});
+}
+async function pollRolling(j,st){
+  const expected=j.months_expected||[];
+  const total=expected.length, last=expected[expected.length-1];
+  for(let n=0;n<160;n++){
+    await new Promise(r=>setTimeout(r,3000));
+    let s=null;
+    try{ const rr=await fetch(API+"/ingest_status?id="+j.job_id); if(rr.ok) s=await rr.json(); }catch(e){}
+    if(s&&s.state==="error") throw new Error(s.error||"extraction failed");
+    if(s&&s.state==="running"){
+      const got=(s.months||[]);
+      st.innerHTML=`<span class="spin"></span>Extracting ${s.done}/${total} months${got.length?" — "+got.join(", "):""}… (one LLM pass per month)`;
+    }
+    if(s&&s.state==="done"){
+      await finishRolling((s.months&&s.months.length)?s.months:expected,j,s.threads_total);
+      return;
+    }
+    try{ const ms=await listMonths(); if(last && ms.includes(last)){ await finishRolling(expected,j,null); return; } }catch(e){}
+  }
+  throw new Error("timed out waiting for extraction — check the agent logs");
+}
+function showIngestResult(months,R1,j,extra){
+  const st=$("state");
+  st.className="state ok";st.innerHTML=`✓ Imported <b>${months.join(", ")}</b> into the dataset.`;
+  $("kpis").innerHTML=`
+    <div class="kpi"><div class="n">${months.length}</div><div class="l">Months imported</div></div>
+    <div class="kpi"><div class="n">${R1.health_score.toFixed(1)}</div><div class="l">Latest cycle health /10</div></div>
+    <div class="kpi"><div class="n">${extra.threads}</div><div class="l">${extra.threadsLabel}</div></div>
+    <div class="kpi"><div class="n">${extra.scored}</div><div class="l">Commitments scored</div></div>`;
+  $("resultBody").innerHTML=`<div class="note">Files: ${j.files.join(", ")} · sheets: ${(j.sheets||[]).join(", ")}${extra.model?" · model <code>"+extra.model+"</code>":""}</div>
+    <div style="margin-top:8px">${R1.executive_answer}</div>`;
+  $("viewBtn").href="/?month="+encodeURIComponent(months[months.length-1]||"");
+  $("resultCard").style.display="block";
+  loadMonths();
+}
+$("clearBtn").onclick=async()=>{
+  if(!confirm("Clear ALL data?\nEvery month and the carry-forward tracker will be deleted (the C1–C8 framework is kept). You can re-upload afterwards."))return;
+  $("clearBtn").disabled=true;
+  try{
+    const r=await fetch(API+"/clear",{method:"POST"});
+    const j=await r.json();if(j.status!=="success")throw new Error(j.error||"clear failed");
+    const st=$("state");st.className="state ok";st.innerHTML=`✓ Cleared ${(j.cleared_months||[]).length} month(s). The dataset is now empty — upload a workbook to rebuild.`;
+    $("resultCard").style.display="none";
+    loadMonths();
+  }catch(e){alert("Clear failed: "+e.message);}finally{$("clearBtn").disabled=false;}
+};
+loadMonths();
+</script></body></html>

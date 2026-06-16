@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Memo Intelligence</title>
+<style>
+:root{--bg:#0f1521;--panel:#161e2e;--panel2:#1d2740;--line:#2a3550;--ink:#e9eef7;--muted:#9aa7c0;
+--accent:#3b82f6;--green:#22c55e;--amber:#f59e0b;--red:#ef4444;--grey:#64748b;--violet:#8b5cf6;--chip:#222d44;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{padding:14px 26px;background:linear-gradient(90deg,#0b1020,#162033);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;font-weight:700}
+header .sub{color:var(--muted);font-size:12px}
+.spacer{flex:1}
+.tabs{display:flex;gap:6px;background:var(--panel);padding:4px;border-radius:10px;border:1px solid var(--line)}
+.tabs button{background:transparent;border:0;color:var(--muted);padding:7px 16px;border-radius:7px;cursor:pointer;font-weight:700;font-size:13px}
+.tabs button.on{background:var(--accent);color:#fff}
+.live{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 13px}
+.live .ld{width:9px;height:9px;border-radius:50%;background:var(--grey)}
+.live.ok .ld{background:var(--green);box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+.live.bad .ld{background:var(--red);box-shadow:0 0 0 3px rgba(239,68,68,.18)}
+.apibar{background:var(--panel2);border-bottom:1px solid var(--line);padding:8px 26px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.apibar input{flex:1;min-width:220px;max-width:520px;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 11px;font-size:13px}
+.apibar button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:7px 14px;font-weight:700;font-size:12px;cursor:pointer}
+.cycle-sel{display:flex;gap:6px;align-items:center}
+.cycle-sel select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px 32px 9px 14px;font-weight:700;font-size:13px;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239aa7c0' stroke-width='3'><path d='M6 9l6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 12px center}
+.cycle-sel select:focus{outline:none;border-color:var(--accent)}
+.wrap{padding:22px 26px;max-width:1280px;margin:0 auto}
+.wrap.narrow{max-width:880px}
+.grid{display:grid;gap:16px}.g3{grid-template-columns:1fr 1fr 1fr}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 12px}
+.score{display:flex;align-items:baseline;gap:10px}.score .num{font-size:46px;font-weight:800;line-height:1}
+.score .den{color:var(--muted);font-size:18px}.trend{font-size:13px;font-weight:700;margin-left:6px}
+.up{color:var(--green)}.down{color:var(--red)}.flat{color:var(--muted)}
+.verdict{margin-top:10px;color:var(--muted);font-size:13px}
+.sb{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.pill{display:flex;align-items:center;gap:7px;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%}.pill .t{margin-left:2px;font-size:11px}
+.dec{display:flex;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line)}.dec:last-child{border-bottom:0}
+.dec .rk{width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex:0 0 auto}
+.dec .body b{display:block}.dec .body span{color:var(--muted);font-size:12.5px}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.col h3{font-size:12px;margin:0 0 10px;color:var(--muted);display:flex;justify-content:space-between}
+.cmt{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--grey);border-radius:10px;padding:11px 12px;margin-bottom:10px}
+.cmt.s-Done{border-left-color:var(--green)}.cmt.s-Partial{border-left-color:var(--amber)}
+.cmt.s-Atrisk{border-left-color:var(--red)}.cmt.s-Pending{border-left-color:var(--grey)}
+.cmt.s-Missing{border-left-color:var(--violet)}.cmt.s-Rescoped{border-left-color:#0ea5e9}
+.cmt .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.cmt .title{font-weight:700;font-size:13px}.cmt .code{color:var(--muted);font-size:11px;font-weight:600}
+.badge{font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.b-Done{background:rgba(34,197,94,.15);color:#5ee08a}.b-Partial{background:rgba(245,158,11,.15);color:#f7c163}
+.b-Atrisk{background:rgba(239,68,68,.16);color:#ff8a8a}.b-Pending{background:rgba(100,116,139,.2);color:#aab6cc}
+.b-Missing{background:rgba(139,92,246,.18);color:#c4b1fb}.b-Rescoped{background:rgba(14,165,233,.16);color:#7dd3fc}
+.ev{margin-top:7px;font-size:12px;color:var(--muted);border-left:2px solid var(--line);padding-left:8px;font-style:italic}
+.ev.miss{color:#c4b1fb;font-style:normal;font-weight:600}
+.meta{margin-top:7px;display:flex;gap:8px;flex-wrap:wrap}
+.tag{font-size:10.5px;background:var(--chip);border:1px solid var(--line);padding:2px 7px;border-radius:6px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+tr.esc{background:rgba(239,68,68,.07)}
+.age{display:flex;align-items:center;gap:7px}
+.agebar{height:7px;border-radius:4px;background:var(--line);width:54px;overflow:hidden;flex:0 0 auto}
+.agebar i{display:block;height:100%;background:var(--amber)}.agebar i.hot{background:var(--red)}
+.escflag{font-size:10px;font-weight:800;color:#fff;background:var(--red);padding:2px 7px;border-radius:6px}
+.hist{font-size:11px;color:var(--muted)}.hist b{color:var(--ink)}
+.gap{background:rgba(239,68,68,.08);border:1px dashed var(--red);border-radius:9px;padding:10px 12px;margin-top:6px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:11.5px}.legend span{display:flex;align-items:center;gap:6px}
+.note{color:var(--muted);font-size:12px;margin-top:8px}.note.err{color:#ff8a8a}
+.flagbar{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4);color:#f7c163;border-radius:9px;padding:9px 13px;font-size:12.5px;font-weight:600;margin-bottom:14px;display:none}
+.statebar{padding:40px 26px;text-align:center;color:var(--muted)}
+.statebar.err{color:#ff8a8a}
+.statebar code{background:var(--panel2);border:1px solid var(--line);padding:2px 7px;border-radius:6px;color:var(--ink)}
+.spin{display:inline-block;width:18px;height:18px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-4px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:26px;text-align:center;color:var(--muted);transition:.15s;cursor:pointer;background:var(--panel2)}
+.drop:hover,.drop.hot{border-color:var(--accent);color:var(--ink)}
+.drop b{color:var(--ink)}.drop.set{border-style:solid;border-color:var(--green);color:var(--ink)}
+.slot{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:680px){.slot{grid-template-columns:1fr}}
+.slot .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 8px}
+.chosen{display:block;margin-top:8px;font-size:12.5px;color:var(--green);font-weight:700;word-break:break-all}
+.row{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-top:18px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.fld input{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 12px;font-size:14px;min-width:160px}
+a.btn,button.btn{background:var(--accent);color:#fff;border:0;border-radius:9px;padding:9px 16px;font-weight:700;font-size:13px;cursor:pointer;text-decoration:none;display:inline-block}
+button.btn:disabled{opacity:.5;cursor:not-allowed}
+.state{display:none;margin-top:16px;padding:14px 16px;border-radius:10px;font-size:13px}
+.state.run{display:block;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.4)}
+.state.ok{display:block;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.4)}
+.state.err{display:block;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.4);color:#ff8a8a}
+.kpis{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:120px}
+.kpi .n{font-size:22px;font-weight:800}.kpi .l{font-size:11px;color:var(--muted)}
+.months{display:flex;gap:10px;flex-wrap:wrap}
+.mchip{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:7px 8px 7px 14px;font-weight:700;font-size:13px}
+.mchip button{background:rgba(239,68,68,.15);color:#ff8a8a;border:0;width:22px;height:22px;border-radius:50%;cursor:pointer;font-weight:800;font-size:12px;line-height:1}
+.mchip button:hover{background:var(--red);color:#fff}
+code{background:var(--panel2);border:1px solid var(--line);padding:1px 6px;border-radius:6px}
+footer{padding:18px 26px;color:var(--muted);font-size:11.5px;border-top:1px solid var(--line)}
+@media(max-width:900px){.g3,.board{grid-template-columns:1fr}}
+</style></head><body>
+<header>
+<div><h1>AI Memo Intelligence</h1><div class="sub">standalone UI · talks to the agent API live</div></div>
+<div class="spacer"></div>
+<div class="tabs"><button id="tabDash" class="on">Dashboard</button><button id="tabUp">Upload</button></div>
+<div class="live" id="liveBadge"><span class="ld"></span><span id="liveTxt">connecting…</span></div>
+</header>
+<div class="apibar">
+  <span>Agent API:</span>
+  <input id="apiInput" placeholder="http://localhost:8080" autocomplete="off">
+  <button id="apiSave">Apply</button>
+  <span id="apiHint"></span>
+</div>
+
+<!-- ================= DASHBOARD ================= -->
+<section id="viewDash">
+  <div class="wrap"><div class="cycle-sel" id="cycleSel" style="margin-bottom:16px"></div></div>
+  <div id="dashState" class="statebar"><span class="spin"></span>Loading reports from the agent…</div>
+  <div class="wrap" id="dashApp" style="display:none">
+    <div class="flagbar" id="baselineFlag"></div>
+    <div class="grid g3">
+      <div class="card"><h2>Cycle Health Score</h2><div class="score"><span class="num" id="scoreNum">-</span><span class="den">/ 10</span><span class="trend" id="scoreTrend"></span></div><div class="verdict" id="scoreVerdict"></div></div>
+      <div class="card"><h2>Commitment Scoreboard <span style="text-transform:none;color:var(--muted)">(vs prev month)</span></h2><div class="sb" id="scoreboard"></div></div>
+      <div class="card"><h2>Top 3 Decisions Needed</h2><div id="decisions"></div></div>
+    </div>
+    <div class="card"><h2>Executive Answer</h2><div id="execAnswer" style="font-size:14px"></div></div>
+    <div class="card"><h2>RAG Commitment Board <span style="text-transform:none;color:var(--muted)">- by priority bucket, with evidence</span></h2>
+      <div class="board" id="board"></div>
+      <div class="legend" style="margin-top:12px">
+        <span><i class="dot" style="background:var(--green)"></i>Done</span><span><i class="dot" style="background:var(--amber)"></i>Partial</span>
+        <span><i class="dot" style="background:var(--red)"></i>At-risk</span><span><i class="dot" style="background:var(--grey)"></i>Pending</span>
+        <span><i class="dot" style="background:var(--violet)"></i>Missing evidence</span><span><i class="dot" style="background:#0ea5e9"></i>Re-scoped</span></div></div>
+    <div class="card"><h2>Cross-memo Dependency &amp; Coverage Gaps</h2><div id="gaps"></div></div>
+    <div class="card"><h2>MoM Carry-forward Tracker <span style="text-transform:none;color:var(--muted)">- from Mini Team memo</span></h2>
+      <div style="overflow:auto"><table><thead><tr><th>Type of task</th><th>Task</th><th>Status</th><th>PIC</th><th>Break-down task</th></tr></thead><tbody id="trackerBody"></tbody></table></div>
+      <div class="note">Execution-level tasks from the Mini Team memo for the selected cycle.</div></div>
+  </div>
+</section>
+
+<!-- ================= UPLOAD ================= -->
+<section id="viewUp" style="display:none">
+  <div class="wrap narrow">
+    <div class="card">
+      <h2>1. This month's two Excel files</h2>
+      <div class="slot">
+        <div>
+          <div class="lbl">Memo workbook · required</div>
+          <div class="drop" id="dropMemo">
+            <div style="font-size:26px;margin-bottom:4px">📗</div>
+            <b>Click or drop the memo .xlsx</b><br>
+            <span style="font-size:12px">2 sheets (<code>Leadership</code> + <code>Mini team</code>); can hold <b>multiple months</b> (rolling) — every month is imported</span>
+            <span class="chosen" id="memoName"></span>
+          </div>
+          <input id="memoPick" type="file" accept=".xlsx" style="display:none">
+        </div>
+        <div>
+          <div class="lbl">Rolling status · optional</div>
+          <div class="drop" id="dropRolling">
+            <div style="font-size:26px;margin-bottom:4px">📊</div>
+            <b>Click or drop the rolling status .xlsx</b><br>
+            <span style="font-size:12px">carry-forward status from earlier months → this month</span>
+            <span class="chosen" id="rollingName"></span>
+          </div>
+          <input id="rollingPick" type="file" accept=".xlsx" style="display:none">
+        </div>
+      </div>
+      <div class="row">
+        <div class="fld"><label>Month label (optional)</label><input id="month" placeholder="auto" autocomplete="off"></div>
+        <button class="btn" id="go" disabled>Upload &amp; extract</button>
+      </div>
+      <div class="note">For a rolling workbook the months are read from the file (row-2 dates) — leave the month blank. The label is only needed for a legacy single-month workbook. Only <code>.xlsx</code> files are accepted.</div>
+      <div class="state" id="upState"></div>
+    </div>
+
+    <div class="card" id="resultCard" style="display:none">
+      <h2>Extraction result</h2>
+      <div class="kpis" id="kpis"></div>
+      <div id="resultBody"></div>
+      <div class="row"><button class="btn" id="viewBtn">View on dashboard →</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Existing months <span style="text-transform:none;color:var(--muted)">— remove a month, or clear everything to start over</span></h2>
+      <div class="months" id="months"><span class="note">loading…</span></div>
+      <div style="margin-top:14px"><button class="btn" id="clearBtn" style="background:var(--red)">Clear all data</button>
+      <span class="note" style="margin-left:10px">Wipes every month + the carry-forward tracker (keeps the C1–C8 framework). Re-upload afterwards.</span></div>
+    </div>
+  </div>
+</section>
+
+<footer>Standalone web app · fetches <code>POST /invocations</code>, <code>POST /ingest</code>, <code>POST /remove</code>, <code>GET /health</code> from the configured agent · evidence quotes taken from the uploaded memos · PIC values taken exactly from input.</footer>
+<script>
+// ---------- API base resolution ----------
+function cleanUrl(u){return (u||"").trim().replace(/\/+$/,"");}
+const qpApi=new URLSearchParams(location.search).get("api");
+// Standalone app: the agent is usually a DIFFERENT origin than where this file
+// is hosted, so default to the local agent port and let ?api= / the API box
+// override (e.g. point at the deployed AgentBase endpoint).
+let API=cleanUrl(qpApi)||cleanUrl(localStorage.getItem("memoApi"))||"http://localhost:8080";
+if(qpApi)localStorage.setItem("memoApi",API);
+const $=id=>document.getElementById(id);
+function el(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+$("apiInput").value=API;
+$("apiSave").onclick=()=>{const v=cleanUrl($("apiInput").value);if(!v){return;}API=v;localStorage.setItem("memoApi",API);$("apiHint").textContent="saved";refreshAll();};
+
+const SCLS={"Done":"Done","Partial":"Partial","At-risk":"Atrisk","Pending":"Pending","Missing evidence":"Missing","Re-scoped":"Rescoped","Uncovered":"Pending"};
+const COL={"Done":"var(--green)","Partial":"var(--amber)","Re-scoped":"#0ea5e9","At-risk":"var(--red)","Pending":"var(--grey)","Missing evidence":"var(--violet)","Uncovered":"#475569"};
+const YEAR="2026";
+let MONTHS=[],REPORTS={},CUR=null;
+
+async function api(body){const r=await fetch(API+"/invocations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}
+function setLive(state,txt){const b=$("liveBadge");b.className="live"+(state?" "+state:"");$("liveTxt").textContent=txt;}
+async function health(){try{await fetch(API+"/health");setLive("ok","agent healthy");return true;}catch(e){setLive("bad","agent unreachable");return false;}}
+
+// ---------- tabs ----------
+function showTab(t){
+  const dash=t==="dash";
+  $("tabDash").classList.toggle("on",dash);$("tabUp").classList.toggle("on",!dash);
+  $("viewDash").style.display=dash?"block":"none";
+  $("viewUp").style.display=dash?"none":"block";
+}
+$("tabDash").onclick=()=>{showTab("dash");boot();};
+$("tabUp").onclick=()=>{showTab("up");loadMonths();};
+
+async function refreshAll(){await health();if($("viewDash").style.display!=="none")boot();else loadMonths();}
+
+// ================= DASHBOARD =================
+async function boot(){
+  await health();
+  $("dashApp").style.display="none";$("dashState").className="statebar";$("dashState").style.display="block";
+  $("dashState").innerHTML='<span class="spin"></span>Loading reports from the agent…';
+  try{
+    const lst=await api({list:true});
+    MONTHS=lst.available_months||[];
+    if(!MONTHS.length)throw new Error("no months in the dataset yet — upload one first");
+    const reports=await Promise.all(MONTHS.map(m=>api({month:m})));
+    REPORTS={};MONTHS.forEach((m,i)=>REPORTS[m]=reports[i]);
+    if(!CUR||!MONTHS.includes(CUR))CUR=MONTHS[MONTHS.length-1];
+    $("dashState").style.display="none";$("dashApp").style.display="block";
+    sel();render();
+  }catch(e){
+    setLive("bad","agent unreachable");
+    const s=$("dashState");s.className="statebar err";
+    s.innerHTML=`Could not load from the agent at <code>${API}</code>: <b>${e.message}</b>.<br>Set the correct Agent API above, and make sure the container is running (<code>docker run -p 8080:8080 memo-intelligence-agent</code>).`;
+  }
+}
+function sel(){const w=$("cycleSel");w.innerHTML="";
+ const s=el("select");MONTHS.forEach(m=>{const o=document.createElement("option");o.value=m;o.textContent=m;if(m===CUR)o.selected=true;s.appendChild(o);});
+ s.onchange=()=>{CUR=s.value;render();};w.appendChild(s);}
+function render(){
+  const r=REPORTS[CUR],R1=r.R1,i=MONTHS.indexOf(CUR),prev=i>0?MONTHS[i-1]:null;
+  const f=$("baselineFlag");
+  if(r.no_baseline){f.style.display="block";f.textContent="No prior baseline in dataset - change detection is limited this cycle. The agent does not fabricate deltas.";}else f.style.display="none";
+  $("scoreNum").textContent=R1.health_score.toFixed(1);
+  const tEl=$("scoreTrend");
+  if(R1.score_trend_vs_prev==null){tEl.textContent="(no baseline)";tEl.className="trend flat";}
+  else{const d=R1.score_trend_vs_prev;tEl.textContent=(d>0?"▲ +":d<0?"▼ ":"= ")+(d!=0?Math.abs(d):"0");tEl.className="trend "+(d>0?"up":d<0?"down":"flat");}
+  const sb=R1.scoreboard;
+  $("scoreVerdict").innerHTML=`${sb["Done"]||0}/${Object.values(sb).reduce((a,b)=>a+b,0)} on-track · ${sb["At-risk"]||0} at-risk · ${sb["Pending"]||0} pending · ${sb["Missing evidence"]||0} missing evidence`;
+  const w=$("scoreboard");w.innerHTML="";const pv=prev?REPORTS[prev].R1.scoreboard:null;
+  Object.keys(sb).forEach(k=>{let tr="";if(pv){const d=(sb[k]||0)-(pv[k]||0);tr=`<span class="t ${d>0?'up':d<0?'down':'flat'}">${d>0?'▲'+d:d<0?'▼'+Math.abs(d):'='}</span>`;}
+    w.appendChild(el("div","pill",`<i class="dot" style="background:${COL[k]||'#777'}"></i>${k} <b>${sb[k]}</b>${tr}`));});
+  const dw=$("decisions");dw.innerHTML="";
+  if(!R1.top_3_decisions.length)dw.innerHTML='<div class="note">No escalations this cycle - nothing requires a leadership decision.</div>';
+  R1.top_3_decisions.forEach((t,k)=>dw.appendChild(el("div","dec",`<div class="rk">${k+1}</div><div class="body"><b>${t.task}</b><span>${t.reason} · PIC ${t.pic}${t.affects?` · affects ${t.affects}`:''}${t.decision_question?` — ${t.decision_question}`:''}</span></div>`)));
+  $("execAnswer").textContent=R1.executive_answer;
+  const bw=$("board");bw.innerHTML="";
+  R1.rag_board.forEach(bk=>{const c=el("div","col");c.appendChild(el("h3",null,`<span>${bk.bucket}</span><span>P${bk.priority}</span>`));
+    bk.commitments.forEach(cm=>{const sc=SCLS[cm.status]||"Pending";const card=el("div","cmt s-"+sc);
+      let ev=cm.coverage_gap?`<div class="ev miss">⚠ No execution mapped - coverage gap</div>`:(cm.evidence?`<div class="ev">“${cm.evidence}”</div>`:`<div class="ev miss">⚠ Missing evidence</div>`);
+      card.innerHTML=`<div class="top"><div><span class="code">${cm.code}</span><div class="title">${cm.title}</div></div><span class="badge b-${sc}">${cm.status}</span></div>${ev}<div class="meta"><span class="tag">PIC: ${cm.pic}</span><span class="tag">Owner: ${cm.owner}</span></div>`;
+      c.appendChild(card);});bw.appendChild(c);});
+  const gw=$("gaps");gw.innerHTML="";let gh="";
+  R1.coverage_gaps.cross_memo_risk.forEach(x=>gh+=`<div style="margin-bottom:8px"><b>${x.task}</b> (PIC ${x.pic}) → bottom-up risk to <b>${x.affects}</b>.</div>`);
+  if(R1.coverage_gaps.uncovered_commitments.length)gh+=`<div class="gap"><b>⚠ Coverage gaps:</b> ${R1.coverage_gaps.uncovered_commitments.length} leadership commitment(s) have no mapped execution this cycle - ${R1.coverage_gaps.uncovered_commitments.join("; ")}.</div>`;
+  gw.innerHTML=gh||'<div class="note">All commitments have mapped execution and no bottom-up risk this cycle.</div>';
+  const tb=$("trackerBody");tb.innerHTML="";
+  r.R2_carry_forward_tracker.forEach(t=>{const sc=SCLS[t.status]||"Pending";
+    const tr=el("tr");
+    tr.innerHTML=`<td>${t.type}</td><td>${t.task}</td>
+    <td><span class="badge b-${sc}">${t.status}</span></td>
+    <td>${t.pic}</td>
+    <td style="color:var(--muted)">${t.breakdown||'-'}</td>`;
+    tb.appendChild(tr);});
+}
+
+// ================= UPLOAD =================
+let memoFile=null,rollingFile=null;
+async function loadMonths(){
+  await health();
+  const w=$("months");
+  try{
+    const j=await api({list:true});const ms=j.available_months||[];
+    w.innerHTML="";
+    if(!ms.length){w.innerHTML='<span class="note">No months in the dataset yet.</span>';return;}
+    ms.forEach(m=>{const c=el("span","mchip",`<span>${m}</span><button title="Remove ${m}">✕</button>`);
+      c.querySelector("button").onclick=()=>removeMonth(m);w.appendChild(c);});
+  }catch(e){w.innerHTML='<span class="note err">cannot reach agent at '+API+'</span>';}
+}
+async function removeMonth(m){
+  if(!confirm(`Remove month "${m}" from the dataset?\nIts data and any tracker history for that month are deleted. You can upload "${m}" again afterwards.`))return;
+  try{
+    const r=await fetch(API+"/remove",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({month:m})});
+    const j=await r.json();if(j.status!=="success")throw new Error(j.error||"remove failed");
+    loadMonths();
+  }catch(e){alert("Remove failed: "+e.message);}
+}
+function isXlsx(f){return f&&f.name.toLowerCase().endsWith(".xlsx");}
+function detectMonth(name){const m=name&&name.match(/[–-]\s*([A-Za-z]{3,9})\.?20\d\d/i);return m?m[1].slice(0,3).replace(/^./,c=>c.toUpperCase()):"";}
+function autoMonth(){if($("month").value)return;const m=detectMonth(memoFile&&memoFile.name||"")||detectMonth(rollingFile&&rollingFile.name||"");if(m)$("month").value=m;}
+function renderUp(){
+  $("memoName").textContent=memoFile?("✓ "+memoFile.name):"";
+  $("rollingName").textContent=rollingFile?("✓ "+rollingFile.name):"";
+  $("dropMemo").classList.toggle("set",!!memoFile);
+  $("dropRolling").classList.toggle("set",!!rollingFile);
+  $("go").disabled=!memoFile;
+}
+function setMemo(f){if(f&&!isXlsx(f)){alert("Memo file must be .xlsx");return;}memoFile=f||null;renderUp();autoMonth();}
+function setRolling(f){if(f&&!isXlsx(f)){alert("Rolling status file must be .xlsx");return;}rollingFile=f||null;renderUp();autoMonth();}
+function wireDrop(dropId,pickId,setter){
+  const drop=$(dropId),pick=$(pickId);
+  drop.onclick=()=>pick.click();
+  pick.onchange=e=>setter(e.target.files[0]);
+  drop.ondragover=e=>{e.preventDefault();drop.classList.add("hot");};
+  drop.ondragleave=()=>drop.classList.remove("hot");
+  drop.ondrop=e=>{e.preventDefault();drop.classList.remove("hot");setter(e.dataTransfer.files[0]);};
+}
+wireDrop("dropMemo","memoPick",setMemo);
+wireDrop("dropRolling","rollingPick",setRolling);
+$("go").onclick=async()=>{
+  const month=$("month").value.trim();
+  if(!memoFile)return;
+  $("go").disabled=true;$("resultCard").style.display="none";
+  const st=$("upState");st.className="state run";
+  st.innerHTML=`<span class="spin"></span>Reading the workbook and extracting cycle(s) with the LLM — a rolling file with several months runs one extraction per month, so this can take up to ~1-2 min…`;
+  const fd=new FormData();if(month)fd.append("month",month);
+  fd.append("memo",memoFile,memoFile.name);
+  if(rollingFile)fd.append("rolling",rollingFile,rollingFile.name);
+  try{
+    const r=await fetch(API+"/ingest",{method:"POST",body:fd});
+    const j=await r.json();
+    if(j.status==="accepted"){ await pollRolling(j,st); return; }
+    if(j.status!=="success")throw new Error(j.error||"extraction failed");
+    const s=j.summary,R1=j.report.R1;
+    const rolling=j.mode==="rolling";
+    const imported=rolling?(j.months||[]):[s.month||month];
+    showIngestResult(imported,R1,j,{threadsLabel:rolling?"Tracker threads":"Threads updated",threads:rolling?s.threads_total:s.threads_updated,scored:s.commitments_scored,model:s.model});
+  }catch(e){
+    st.className="state err";st.innerHTML=`✗ ${e.message}`;
+  }finally{$("go").disabled=false;}
+};
+async function finishRolling(months,j,threads){
+  const latest=months[months.length-1];
+  const R1=(await api({month:latest})).R1;
+  const scored=Object.values(R1.scoreboard||{}).reduce((a,b)=>a+b,0);
+  showIngestResult(months,R1,j,{threadsLabel:"Tracker threads",threads:(threads==null?"—":threads),scored:scored,model:null});
+}
+async function pollRolling(j,st){
+  const expected=j.months_expected||[];
+  const total=expected.length, last=expected[expected.length-1];
+  for(let n=0;n<160;n++){
+    await new Promise(r=>setTimeout(r,3000));
+    let s=null;
+    try{ const rr=await fetch(API+"/ingest_status?id="+j.job_id); if(rr.ok) s=await rr.json(); }catch(e){}
+    if(s&&s.state==="error") throw new Error(s.error||"extraction failed");
+    if(s&&s.state==="running"){
+      const got=(s.months||[]);
+      st.innerHTML=`<span class="spin"></span>Extracting ${s.done}/${total} months${got.length?" — "+got.join(", "):""}… (one LLM pass per month)`;
+    }
+    if(s&&s.state==="done"){
+      await finishRolling((s.months&&s.months.length)?s.months:expected,j,s.threads_total);
+      return;
+    }
+    // Fallback (e.g. status route briefly on another pod during a rollout):
+    // the dataset file is authoritative — finish once the last month appears.
+    try{
+      const lst=await api({list:true});
+      if(last && (lst.available_months||[]).includes(last)){
+        await finishRolling(expected,j,null);
+        return;
+      }
+    }catch(e){}
+  }
+  throw new Error("timed out waiting for extraction — check the agent logs");
+}
+function showIngestResult(months,R1,j,extra){
+  const st=$("upState");
+  st.className="state ok";st.innerHTML=`✓ Imported <b>${months.join(", ")}</b> into the dataset.`;
+  $("kpis").innerHTML=`
+    <div class="kpi"><div class="n">${months.length}</div><div class="l">Months imported</div></div>
+    <div class="kpi"><div class="n">${R1.health_score.toFixed(1)}</div><div class="l">Latest cycle health /10</div></div>
+    <div class="kpi"><div class="n">${extra.threads}</div><div class="l">${extra.threadsLabel}</div></div>
+    <div class="kpi"><div class="n">${extra.scored}</div><div class="l">Commitments scored</div></div>`;
+  $("resultBody").innerHTML=`<div class="note">Files: ${j.files.join(", ")} · sheets: ${(j.sheets||[]).join(", ")}${extra.model?" · model <code>"+extra.model+"</code>":""}</div>
+    <div style="margin-top:8px">${R1.executive_answer}</div>`;
+  const latest=months[months.length-1];
+  $("viewBtn").onclick=()=>{CUR=latest;showTab("dash");boot();};
+  $("resultCard").style.display="block";
+  memoFile=null;rollingFile=null;renderUp();
+  loadMonths();
+}
+
+$("clearBtn").onclick=async()=>{
+  if(!confirm("Clear ALL data?\nEvery month and the carry-forward tracker will be deleted (the C1–C8 framework is kept). You can re-upload afterwards."))return;
+  $("clearBtn").disabled=true;
+  try{
+    const r=await fetch(API+"/clear",{method:"POST"});
+    const j=await r.json();if(j.status!=="success")throw new Error(j.error||"clear failed");
+    const st=$("upState");st.className="state ok";st.innerHTML=`✓ Cleared ${(j.cleared_months||[]).length} month(s). The dataset is now empty — upload a workbook to rebuild.`;
+    $("resultCard").style.display="none";
+    loadMonths();
+  }catch(e){alert("Clear failed: "+e.message);}finally{$("clearBtn").disabled=false;}
+};
+
+// ---------- start ----------
+boot();
+</script></body></html>

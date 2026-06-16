@@ -1,0 +1,25 @@
+# --- secrets (NEVER commit) ---
+**/.env
+**/.env.*
+**/.greennode.json
+**/*.credentials.json
+.agentbase/
+**/.agentbase/
+.agentbase-state.json
+**/.agentbase-state.json
+
+# --- python ---
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# --- os / editor ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.greennode.json

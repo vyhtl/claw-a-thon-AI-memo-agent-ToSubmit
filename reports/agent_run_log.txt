@@ -1,0 +1,10 @@
+=== LIVE AGENT RUN — memo-intelligence-agent ===
+When: Mon Jun 15 11:21:08 UTC 2026
+Entrypoint: python main.py (identical to Docker CMD); server on :8080
+
+GET /health -> 200
+POST /invocations {"list":true} -> {"status": "success", "available_months": ["Mar", "Apr", "May"]}
+
+POST {"month":"Mar"} -> status=success score=1.2/10 trend=None escalated=0
+POST {"month":"Apr"} -> status=success score=3.8/10 trend=2.6 escalated=0
+POST {"month":"May"} -> status=success score=5.6/10 trend=1.8 escalated=5
