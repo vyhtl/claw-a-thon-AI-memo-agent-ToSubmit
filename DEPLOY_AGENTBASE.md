@@ -14,15 +14,15 @@ the live dashboard at `GET /`.
 
 | | |
 |---|---|
-| **Agent Endpoint** | `https://endpoint-191f7e32-3757-4f9f-b6dc-9b26ef2eb0b5.agentbase-runtime.aiplatform.vngcloud.vn` |
-| Runtime name | `memo-intelligence-agent` |
-| Runtime ID | `runtime-cc00897a-7142-4021-a962-dcd6ad6b7d24` |
+| **Agent Endpoint** | `https://endpoint-2f517118-166d-4dcb-89e3-1daf249dcc47.agentbase-runtime.aiplatform.vngcloud.vn` |
+| Runtime name | `memo-rolling-agent` |
+| Runtime ID | `runtime-17e8c26c-b90a-42d3-8488-676186eac901` |
 | Flavor | `runtime-s2-general-2x4` (PUBLIC) |
 | Registry | `vcr.vngcloud.vn/111480-abp111820` (managed CR) |
 
 Open the endpoint URL in a browser to see the dashboard, or:
 ```powershell
-curl https://endpoint-191f7e32-3757-4f9f-b6dc-9b26ef2eb0b5.agentbase-runtime.aiplatform.vngcloud.vn/health
+curl https://endpoint-2f517118-166d-4dcb-89e3-1daf249dcc47.agentbase-runtime.aiplatform.vngcloud.vn/health
 ```
 
 > **Prereq on this machine:** the skill scripts need `jq` (installed via
@@ -102,7 +102,7 @@ Claw-a-thon submission. Paste it on the submission form.
   ```powershell
   docker build --platform linux/amd64 -t vcr.vngcloud.vn/111480-abp111820/memo-intelligence-agent:v2 .
   docker push vcr.vngcloud.vn/111480-abp111820/memo-intelligence-agent:v2
-  bash .claude/skills/agentbase/scripts/runtime.sh update runtime-cc00897a-7142-4021-a962-dcd6ad6b7d24 `
+  bash .claude/skills/agentbase/scripts/runtime.sh update runtime-17e8c26c-b90a-42d3-8488-676186eac901 `
     --image vcr.vngcloud.vn/111480-abp111820/memo-intelligence-agent:v2 --from-cr
   ```
 - Console: https://aiplatform.console.vngcloud.vn/agent-runtime?tab=runtime
